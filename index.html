@@ -230,7 +230,7 @@
 const $ = id => document.getElementById(id);
 // ---------- Conexión con el servicio de Apps Script ----------
 // Pega aquí la URL de la implementación (Apps Script → Implementar → Aplicación web → URL que acaba en /exec)
-const API_URL = 'PEGA_AQUI_LA_URL_DEL_SERVICIO';
+const API_URL = 'https://script.google.com/macros/s/AKfycbwWyh5SCVjwGZcu7OEr6Xg1cxxTT2vvgANDlbUQ0T0M9xQP18F_Ge0HUa9LU055EJj5LQ/exec';
 const ALMACEN = 'bitacora-clave';
 
 function leer(k){ try { return localStorage.getItem(k) || ''; } catch(e){ return ''; } }
