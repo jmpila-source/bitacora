@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f3b47">
+<title>Bitácora</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bitácora">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --mar:#0f3b47; --mar2:#175566; --laton:#c99a3b; --laton2:#f1dca8; --crema:#f6f0e4;
+    --papel:#fffdf8; --tinta:#1f2633; --gris:#6b7280; --linea:#e5dac4;
+    --r:#2f7d5b; --r-f:#d6efe1; --p:#b07d12; --p-f:#fbecc8; --a:#c0392b; --ex:#c0392b; --rojo:#b3412f;
+    --radio:18px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--crema);color:var(--tinta);font-family:Inter,system-ui,sans-serif;font-size:16px}
+  button{font:inherit;cursor:pointer}
+  header{
+    position:relative;background:radial-gradient(120% 140% at 50% 0%,var(--mar2),var(--mar));
+    color:var(--crema);padding:calc(18px + env(safe-area-inset-top)) 18px 20px;
+    border-bottom-left-radius:26px;border-bottom-right-radius:26px;box-shadow:0 6px 24px rgba(15,59,71,.28)
+  }
+  .marca{display:flex;align-items:center;gap:12px}
+  .marca img{width:46px;height:46px;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+  .marca h1{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:31px;margin:0;line-height:1;letter-spacing:.4px}
+  .marca p{margin:3px 0 0;color:var(--laton2);font-family:'Cormorant Garamond',serif;font-style:italic;font-size:16px}
+  .ajustes{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top));background:none;border:none;color:var(--laton2);font-size:22px;opacity:.75;padding:6px}
+  .navdia{display:flex;align-items:center;gap:8px;margin-top:16px}
+  .navdia button{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:var(--crema);border-radius:12px;width:44px;height:44px;font-size:20px;flex:none}
+  .navdia .centro{flex:1;position:relative;text-align:center;background:rgba(255,255,255,.08);border-radius:12px;padding:6px 8px;border:1px solid rgba(255,255,255,.14)}
+  .navdia .centro b{display:block;font-size:17px}
+  .navdia .centro small{color:var(--laton2);font-size:12px}
+  .navdia input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+  .hoy{display:block;margin:8px auto 0;background:none;border:none;color:var(--laton2);font-size:13px;text-decoration:underline}
+  main{padding:14px 12px 130px;max-width:760px;margin:0 auto}
+  .tarjeta{background:var(--papel);border:1px solid var(--linea);border-radius:var(--radio);padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(31,38,51,.05)}
+  .tarjeta h2{font-size:12.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--gris);margin:0 0 10px;font-weight:600}
+  .oculto{display:none!important}
+  .aviso{background:#fff7e6;border:1px solid #f0d9a8;color:#7a5a17;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+  .vacio{color:var(--gris);font-size:14px;text-align:center;padding:18px 6px}
+
+  /* Lista de clases del día */
+  .clase{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--papel);border:1px solid var(--linea);
+    border-radius:16px;padding:14px;margin-bottom:10px;color:var(--tinta);box-shadow:0 1px 3px rgba(31,38,51,.05)}
+  .clase .hora{font-variant-numeric:tabular-nums;font-weight:700;color:var(--mar);font-size:15px;min-width:52px;text-align:center;line-height:1.15}
+  .clase .hora small{display:block;font-weight:500;color:var(--gris);font-size:12px}
+  .clase .info{flex:1;min-width:0}
+  .clase .info b{display:block;font-size:16px}
+  .clase .info small{color:var(--gris);font-size:12.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .clase .sello{font-size:12px;border-radius:20px;padding:4px 10px;background:var(--crema);color:var(--gris);border:1px solid var(--linea);white-space:nowrap}
+  .clase .sello.ok{background:var(--r-f);color:var(--r);border-color:#b9e0ca}
+  .otra{width:100%;background:none;border:1.5px dashed var(--linea);border-radius:16px;padding:13px;color:var(--mar);font-weight:600}
+
+  /* Vista de clase */
+  .cabclase{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .volver{background:var(--papel);border:1px solid var(--linea);border-radius:12px;width:42px;height:42px;font-size:20px;color:var(--mar);flex:none}
+  .cabclase h2{margin:0;font-size:18px}
+  .cabclase small{color:var(--gris);font-size:13px}
+  .rapidos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+  .rapidos button{border:1.5px solid var(--linea);background:#fff;border-radius:12px;padding:10px;font-size:14px;font-weight:600;color:var(--mar)}
+  .resumen{font-size:12.5px;color:var(--gris);display:flex;flex-wrap:wrap;gap:6px 10px;margin:0 0 4px}
+  .resumen span b{color:var(--tinta)}
+  .leyenda{font-size:12px;color:var(--gris);line-height:1.5;margin:0 0 6px}
+  .leyenda b{color:var(--tinta)}
+  .alumno{padding:9px 2px 10px;border-top:1px solid var(--linea)}
+  .alumno .nom{font-size:15px;line-height:1.25;margin-bottom:7px}
+  .alumno .nom i{font-style:normal;color:var(--gris);font-size:12.5px;display:inline-block;min-width:22px}
+  .alumno .botones{display:flex;justify-content:space-between;gap:10px}
+  .seg{display:flex;flex:1;border:1.5px solid var(--linea);border-radius:11px;overflow:hidden;background:#fff}
+  .seg button{flex:1;border:none;background:none;height:42px;font-weight:700;font-size:15px;color:var(--gris);border-left:1px solid var(--linea)}
+  .seg button:first-child{border-left:none}
+  .seg button.on[data-v=R],.seg button.on[data-v=B]{background:var(--r);color:#fff}
+  .seg button.on[data-v=P],.seg button.on[data-v=NM]{background:var(--p);color:#fff}
+  .seg button.on[data-v=A]{background:var(--a);color:#fff}
+  .seg button.on[data-v=Ex]{background:var(--ex);color:#fff}
+
+  /* C. Bitácora */
+  .grabador{display:flex;flex-direction:column;align-items:center;gap:10px;padding:4px 0}
+  .microfono{width:92px;height:92px;border-radius:50%;border:none;background:radial-gradient(circle at 35% 30%,#ddb35e,var(--laton));color:var(--mar);
+    display:grid;place-items:center;box-shadow:0 6px 18px rgba(201,154,59,.45);transition:transform .15s}
+  .microfono:active{transform:scale(.96)}
+  .microfono.grabando{background:radial-gradient(circle at 35% 30%,#d4614c,var(--rojo));color:#fff;animation:latido 1.4s infinite}
+    /* Trimestre, sesión y lo programado */
+  .cabclase .titulos{flex:1;min-width:0}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .chip{display:inline-flex;align-items:center;gap:4px;border-radius:20px;padding:4px 11px;font-size:13px;font-weight:700;letter-spacing:.02em}
+  .chip.trim{background:var(--laton);color:var(--mar);font-size:15px;padding:5px 14px;box-shadow:0 2px 6px rgba(201,154,59,.35)}
+  .chip.ses{background:var(--mar);color:var(--laton2)}
+  .programado{background:linear-gradient(180deg,#fffaf0,#fbf2de);border:1px solid #ecd9ac;border-left:4px solid var(--laton);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+  .programado h3{margin:0 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#8a6516}
+  .programado p{margin:0;font-size:15px;line-height:1.45;white-space:pre-line}
+  .programado p.vacio-prog{color:var(--gris);font-size:13.5px}
+  @media (min-width:700px){
+    #listaAlumnos{display:grid;grid-template-columns:1fr 1fr;column-gap:22px}
+    .alumno{border-top:1px solid var(--linea)}
+    .marca h1{font-size:36px}
+  }
+  @keyframes latido{0%{box-shadow:0 0 0 0 rgba(179,65,47,.45)}70%{box-shadow:0 0 0 22px rgba(179,65,47,0)}100%{box-shadow:0 0 0 0 rgba(179,65,47,0)}}
+  .microfono svg{width:36px;height:36px}
+  .crono{font-variant-numeric:tabular-nums;font-size:22px;font-weight:600;color:var(--mar)}
+  .nivel{width:70%;height:6px;background:var(--linea);border-radius:3px;overflow:hidden}
+  .nivel i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--laton),var(--rojo));transition:width .08s}
+  .ayuda{font-size:13px;color:var(--gris);text-align:center;margin:0}
+  audio{width:100%}
+  .acciones-audio{display:flex;gap:8px;justify-content:center}
+  .enlace{background:none;border:none;color:var(--mar);font-size:14px;text-decoration:underline;padding:6px}
+  textarea{width:100%;font:inherit;font-size:15px;padding:12px;border:1.5px solid var(--linea);border-radius:12px;background:#fff;min-height:70px;resize:vertical;margin-top:10px}
+  textarea:focus{outline:none;border-color:var(--laton)}
+  .previo{background:var(--crema);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.45;margin-top:10px}
+  .previo b{color:var(--mar)}
+  .previo p{margin:4px 0;white-space:pre-line}
+
+  .guardar{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg,rgba(246,240,228,0),var(--crema) 35%)}
+  .guardar button{width:100%;max-width:760px;margin:0 auto;display:block;border:none;border-radius:16px;padding:17px;font-weight:600;font-size:17px;
+    background:var(--mar);color:var(--crema);box-shadow:0 6px 18px rgba(15,59,71,.3)}
+  .guardar button:disabled{opacity:.45}
+
+  .velo{position:fixed;inset:0;background:rgba(15,59,71,.72);display:grid;place-items:center;z-index:10;padding:22px}
+  .dialogo{background:var(--papel);border-radius:22px;padding:22px;max-width:440px;width:100%;text-align:center;max-height:88vh;overflow:auto}
+  .dialogo h3{font-family:'Cormorant Garamond',serif;font-size:26px;margin:6px 0 8px;color:var(--mar)}
+  .dialogo p{margin:0 0 10px;font-size:15px;line-height:1.45}
+  .dialogo .bloque{text-align:left;background:var(--crema);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:8px;white-space:pre-line}
+  .dialogo .bloque b{display:block;color:var(--mar);font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+  .dialogo button{margin-top:12px;border:none;border-radius:14px;padding:14px 18px;font-weight:600;background:var(--mar);color:var(--crema);width:100%}
+  .dialogo button.sec{background:var(--crema);color:var(--mar);border:1px solid var(--linea)}
+  .dialogo a.sec{display:block;margin-top:10px;color:var(--mar);font-size:14px}
+  .rueda{width:44px;height:44px;border-radius:50%;border:4px solid var(--linea);border-top-color:var(--laton);animation:gira 1s linear infinite;margin:6px auto}
+  @keyframes gira{to{transform:rotate(360deg)}}
+  .lista-grupos button{display:block;width:100%;text-align:left;margin-top:8px;background:var(--crema);color:var(--tinta);border:1px solid var(--linea);font-weight:500}
+
+  #vincular{position:fixed;inset:0;background:var(--crema);z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;gap:14px}
+  #vincular h3{font-family:'Cormorant Garamond',serif;font-size:28px;margin:0;color:var(--mar)}
+  #vincular p{margin:0;color:var(--gris);font-size:15px;line-height:1.5;max-width:360px}
+  #vincular input{width:100%;max-width:360px;font-size:15px;padding:13px 14px;border:1.5px solid var(--linea);border-radius:12px;font-family:monospace}
+  #vincular button{border:none;border-radius:14px;padding:14px 22px;font-weight:600;background:var(--mar);color:var(--crema);width:100%;max-width:360px}
+</style>
+</head>
+<body>
+<header>
+  <div class="marca">
+    <img src="icono-192.png" alt="">
+    <div><h1>Bitácora</h1><p>Diario de clase</p></div>
+  </div>
+  <button class="ajustes" id="btnAjustes" aria-label="Ajustes">⚙︎</button>
+  <div class="navdia" id="navDia">
+    <button id="diaAnt" aria-label="Día anterior">‹</button>
+    <div class="centro"><b id="diaTexto">—</b><small id="diaSub">Toca para elegir otra fecha</small>
+      <input type="date" id="diaFecha" aria-label="Elegir fecha"></div>
+    <button id="diaSig" aria-label="Día siguiente">›</button>
+  </div>
+  <button class="hoy oculto" id="btnHoy">Volver a hoy</button>
+</header>
+
+<main>
+  <!-- VISTA 1 · Clases del día -->
+  <section id="vistaDia">
+    <div class="aviso oculto" id="avisoDia"></div>
+    <div id="listaClases"><div class="vacio">Cargando…</div></div>
+    <button class="otra" id="btnOtra">＋ Otra clase (cambio, guardia, recuperación…)</button>
+  </section>
+
+  <!-- VISTA 2 · Una clase -->
+  <section id="vistaClase" class="oculto">
+    <div class="cabclase">
+      <button class="volver" id="btnVolver" aria-label="Volver">‹</button>
+      <div class="titulos"><h2 id="claseTitulo"></h2><small id="claseSub"></small>
+        <div class="chips"><span class="chip trim oculto" id="chipTrim"></span><span class="chip ses oculto" id="chipSes"></span></div>
+      </div>
+    </div>
+    <div class="programado oculto" id="programado"><h3 id="progTitulo">Lo programado</h3><p id="progTexto"></p></div>
+    <div class="aviso oculto" id="avisoClase"></div>
+
+    <section class="tarjeta">
+      <h2>Tarea y actitud</h2>
+      <div class="rapidos">
+        <button id="todosR">Todos R · realizada</button>
+        <button id="todosB">Todos B · buena</button>
+      </div>
+      <div class="resumen" id="resumen"></div>
+      <p class="leyenda"><b>Tarea:</b> R realizada · P en proceso · A ausencia<br><b>Actitud:</b> B buena · NM necesita mejorar · Ex expulsión</p>
+      <div id="listaAlumnos"></div>
+    </section>
+
+    <section class="tarjeta">
+      <h2>C. Bitácora</h2>
+      <div class="aviso oculto" id="avisoGemini">Aún no está configurada la clave de Gemini: el audio se guardará, pero no se transcribirá hasta que la configures en la hoja (menú Bitácora).</div>
+      <div class="grabador">
+        <button class="microfono" id="btnGrabar" aria-label="Grabar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        </button>
+        <div class="crono" id="crono">00:00</div>
+        <div class="nivel oculto" id="nivel"><i></i></div>
+        <p class="ayuda" id="ayudaGrabar">Dicta lo visto en clase, lo que se ha hecho y la tarea para casa.</p>
+        <audio id="previa" controls class="oculto"></audio>
+        <div class="acciones-audio oculto" id="accionesAudio">
+          <button class="enlace" id="btnRepetir">Grabar de nuevo</button>
+          <button class="enlace" id="btnBorrar">Quitar audio</button>
+        </div>
+        <label class="enlace oculto" id="lblArchivo">Subir un audio del móvil<input type="file" id="archivo" accept="audio/*" class="oculto"></label>
+      </div>
+      <textarea id="notas" placeholder="Notas escritas (opcional)"></textarea>
+      <div class="previo oculto" id="previo"></div>
+    </section>
+  </section>
+</main>
+
+<div class="guardar oculto" id="barraGuardar"><button id="btnGuardar">Guardar clase</button></div>
+
+<div id="vincular" class="oculto">
+  <h3>Vincular Bitácora</h3>
+  <p>Pega aquí la clave (o el enlace completo) del correo «Bitácora · vincular». En el móvil Android también puedes tocar directamente el enlace del correo.</p>
+  <input id="inputClave" placeholder="Pega la clave o el enlace" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <button id="btnClave">Vincular</button>
+  <p id="msgClave" style="color:#b3412f"></p>
+</div>
+
+<div class="velo oculto" id="velo"><div class="dialogo" id="dialogo"></div></div>
+
+<script>
+const $ = id => document.getElementById(id);
+// ---------- Conexión con el servicio de Apps Script ----------
+// Pega aquí la URL de la implementación (Apps Script → Implementar → Aplicación web → URL que acaba en /exec)
+const API_URL = 'PEGA_AQUI_LA_URL_DEL_SERVICIO';
+const ALMACEN = 'bitacora-clave';
+
+function leer(k){ try { return localStorage.getItem(k) || ''; } catch(e){ return ''; } }
+function guardarLS(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+const leerClave = () => leer(ALMACEN);
+const urlServicio = () => leer('bitacora-api') || API_URL;
+
+// Enlace de vinculación: …/#clave=XXXX  (opcional: &api=URL)
+(function(){
+  const m = location.hash.match(/clave=([A-Za-z0-9]+)/);
+  const a = location.hash.match(/api=([^&]+)/);
+  if (m) guardarLS(ALMACEN, m[1]);
+  if (a) guardarLS('bitacora-api', decodeURIComponent(a[1]));
+  if (m || a) history.replaceState(null, '', location.pathname);
+})();
+
+async function api(accion, datos){
+  if (!/^https:\/\/script\.google\.com\//.test(urlServicio())) throw new Error('Falta poner la URL del servicio en index.html (API_URL).');
+  const r = await fetch(urlServicio(), { method:'POST', body: JSON.stringify({ clave: leerClave(), accion, datos: datos || {} }) });
+  if (!r.ok) throw new Error('El servicio no responde (' + r.status + ')');
+  const j = await r.json();
+  if (!j.ok){
+    if (j.error === 'CLAVE_INCORRECTA'){ pedirClave('La clave no es correcta o ha cambiado.'); throw new Error('Falta vincular el móvil.'); }
+    throw new Error(j.error);
+  }
+  return j.resultado;
+}
+
+function pedirClave(msg){
+  $('vincular').classList.remove('oculto');
+  $('msgClave').textContent = msg || '';
+  $('inputClave').value = '';
+}
+$('btnClave').onclick = () => {
+  const txt = $('inputClave').value.trim(); if (!txt) return;
+  const m = txt.match(/clave=([A-Za-z0-9]+)/), a = txt.match(/api=([^&\s]+)/);
+  if (a) guardarLS('bitacora-api', decodeURIComponent(a[1]));
+  guardarLS(ALMACEN, m ? m[1] : txt); $('vincular').classList.add('oculto'); arrancar();
+};
+$('btnAjustes').onclick = () => dialogo('<h3>Ajustes</h3><p>Si has cambiado la clave de la app en la hoja de Ajustes, vuelve a vincular el móvil.</p>' +
+  '<button onclick="cerrar();pedirClave()">Vincular de nuevo</button><a class="sec" href="#" onclick="cerrar();return false">Cerrar</a>');
+
+// ---------- Utilidades ----------
+const dos = n => String(n).padStart(2,'0');
+const iso = d => d.getFullYear()+'-'+dos(d.getMonth()+1)+'-'+dos(d.getDate());
+const desdeIso = s => { const [a,m,d] = s.split('-').map(Number); return new Date(a, m-1, d, 12); };
+const DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function dialogo(html, cerrable){ $('dialogo').innerHTML = html; $('velo').classList.remove('oculto'); $('velo').dataset.cerrable = cerrable === false ? '' : '1'; }
+function cerrar(){ $('velo').classList.add('oculto'); }
+$('velo').onclick = e => { if (e.target === $('velo') && $('velo').dataset.cerrable) cerrar(); };
+function error(e){ dialogo('<h3>Vaya…</h3><p>' + esc(e.message || e) + '</p><button onclick="cerrar()">Entendido</button>'); }
+
+// ---------- Estado ----------
+let fecha = iso(new Date());
+let grupos = [], transcripcionActiva = true, clasesDia = [];
+let clase = null;          // { grupoId, grupo, inicio, fin, sesion }
+let alumnos = [];          // [{n, nombre, tarea, actitud}]
+let cambios = false;
+const audio = { blob:null, mime:'' };
+let grabador = null, trozos = [], inicio = 0, tic = null, flujo = null, rafId = null, ctxAudio = null;
+
+// ---------- Vista 1 · Día ----------
+function pintarFecha(){
+  const d = desdeIso(fecha);
+  const hoy = iso(new Date());
+  $('diaTexto').textContent = DIAS[d.getDay()].replace(/^./, c => c.toUpperCase()) + ' ' + d.getDate() + ' de ' + MESES[d.getMonth()];
+  $('diaSub').textContent = fecha === hoy ? 'Hoy · toca para elegir otra fecha' : d.getFullYear() + ' · toca para elegir otra fecha';
+  $('diaFecha').value = fecha;
+  $('btnHoy').classList.toggle('oculto', fecha === hoy);
+}
+function moverDia(n){
+  const d = desdeIso(fecha); d.setDate(d.getDate() + n);
+  if (d.getDay() === 6) d.setDate(d.getDate() + (n > 0 ? 2 : -1));
+  if (d.getDay() === 0) d.setDate(d.getDate() + (n > 0 ? 1 : -2));
+  fecha = iso(d); cargarDia();
+}
+$('diaAnt').onclick = () => moverDia(-1);
+$('diaSig').onclick = () => moverDia(1);
+$('diaFecha').onchange = e => { if (e.target.value){ fecha = e.target.value; cargarDia(); } };
+$('btnHoy').onclick = () => { fecha = iso(new Date()); cargarDia(); };
+
+function cargarDia(){
+  pintarFecha();
+  $('avisoDia').classList.add('oculto');
+  $('listaClases').innerHTML = '<div class="vacio"><div class="rueda"></div>Buscando tus clases…</div>';
+  const pedida = fecha;
+  api('dia', { fecha }).then(r => {
+    if (pedida !== fecha) return;
+    clasesDia = r.clases;
+    if (r.aviso){ $('avisoDia').textContent = r.aviso; $('avisoDia').classList.remove('oculto'); }
+    if (!clasesDia.length){
+      $('listaClases').innerHTML = '<div class="vacio">No hay clases este día en tu calendario ni en el horario.<br>Si has dado clase, usa «Otra clase».</div>';
+      return;
+    }
+    $('listaClases').innerHTML = clasesDia.map((c, i) => `
+      <button class="clase" data-i="${i}">
+        <div class="hora">${esc(c.inicio)}<small>${esc(c.fin)}</small></div>
+        <div class="info"><b>${esc(c.grupo)}${c.sesion > 1 ? ' · ' + c.sesion + 'ª' : ''}</b><small>${esc(c.titulo || c.origen)}</small></div>
+        <span class="sello ${c.registrada ? 'ok' : ''}">${c.registrada ? '✓ Anotada' : 'Pendiente'}</span>
+      </button>`).join('');
+  }).catch(e => { $('listaClases').innerHTML = ''; error(e); });
+}
+$('listaClases').onclick = e => {
+  const b = e.target.closest('.clase'); if (!b) return;
+  abrirClase(clasesDia[b.dataset.i]);
+};
+$('btnOtra').onclick = () => {
+  if (!grupos.length) return error('No hay grupos todavía. Créalos desde la hoja de Ajustes (menú Bitácora → Instalar).');
+  const ahora = new Date(); const h = dos(ahora.getHours()) + ':' + dos(ahora.getMinutes());
+  dialogo('<h3>Otra clase</h3><p>¿Con qué grupo?</p><div class="lista-grupos">' +
+    grupos.map((g, i) => `<button data-g="${i}">${esc(g.grupo)}</button>`).join('') +
+    '</div><button class="sec" onclick="cerrar()">Cancelar</button>');
+  document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => {
+    const g = grupos[b.dataset.g];
+    const yaHay = clasesDia.filter(c => c.grupoId === g.grupoId).length;
+    cerrar();
+    abrirClase({ grupoId: g.grupoId, grupo: g.grupo, inicio: h, fin: '', sesion: yaHay ? yaHay + 1 : 1, origen:'Otra clase' });
+  });
+};
+
+// ---------- Vista 2 · Clase ----------
+function mostrar(vista){
+  $('vistaDia').classList.toggle('oculto', vista !== 'dia');
+  $('vistaClase').classList.toggle('oculto', vista !== 'clase');
+  $('navDia').classList.toggle('oculto', vista !== 'dia');
+  $('btnHoy').classList.toggle('oculto', vista !== 'dia' || fecha === iso(new Date()));
+  $('barraGuardar').classList.toggle('oculto', vista !== 'clase');
+  window.scrollTo(0, 0);
+}
+
+function abrirClase(c){
+  clase = c; cambios = false; alumnos = [];
+  quitarAudio(); $('notas').value = ''; $('previo').classList.add('oculto');
+  const d = desdeIso(fecha);
+  $('claseTitulo').textContent = c.grupo + (c.sesion > 1 ? ' · ' + c.sesion + 'ª sesión' : '');
+  $('claseSub').textContent = DIAS[d.getDay()] + ' ' + d.getDate() + '/' + (d.getMonth()+1) + ' · ' + c.inicio + (c.fin ? '–' + c.fin : '');
+  $('avisoClase').classList.add('oculto');
+  $('avisoGemini').classList.toggle('oculto', transcripcionActiva);
+  $('chipTrim').classList.add('oculto'); $('chipSes').classList.add('oculto'); $('programado').classList.add('oculto');
+  $('listaAlumnos').innerHTML = '<div class="vacio"><div class="rueda"></div>Cargando alumnos…</div>';
+  $('resumen').innerHTML = '';
+  mostrar('clase');
+  history.pushState({ vista:'clase' }, '');
+  api('clase', { grupoId: c.grupoId, fecha, sesion: c.sesion }).then(r => {
+    alumnos = r.alumnos;
+    $('chipTrim').textContent = { '1T':'1er trimestre', '2T':'2º trimestre', '3T':'3er trimestre' }[r.trimestre] || r.trimestre;
+    $('chipTrim').classList.remove('oculto');
+    if (r.sesion){ $('chipSes').textContent = 'Sesión ' + r.sesion; $('chipSes').classList.remove('oculto'); }
+    $('progTitulo').textContent = 'Lo programado' + (r.sesion ? ' · sesión ' + r.sesion : '');
+    $('progTexto').textContent = r.programado || 'No hay nada programado para esta sesión en la hoja de la asignatura.';
+    $('progTexto').classList.toggle('vacio-prog', !r.programado);
+    $('programado').classList.remove('oculto');
+    if (!alumnos.length){
+      $('listaAlumnos').innerHTML = '<div class="vacio">Este grupo aún no tiene alumnos. Pega la lista en la pestaña «Configuración» de su hoja.</div>';
+      return;
+    }
+    pintarAlumnos();
+    if (r.bitacora){
+      $('avisoClase').textContent = 'Esta clase ya estaba anotada. Puedes corregir y volver a guardar.';
+      $('avisoClase').classList.remove('oculto');
+      $('notas').value = r.bitacora.notas || '';
+      const b = r.bitacora;
+      if (b.realizado || b.tarea){
+        $('previo').innerHTML = '<b>Bitácora guardada</b>' +
+          (b.realizado ? '<p>' + esc(b.realizado) + '</p>' : '') +
+          (b.tarea ? '<p><b>Tarea para casa:</b> ' + esc(b.tarea) + '</p>' : '') +
+          '<p style="color:var(--gris);font-size:12px">Si grabas un audio nuevo, sustituirá a este.</p>';
+        $('previo').classList.remove('oculto');
+      }
+    }
+  }).catch(e => { $('listaAlumnos').innerHTML = ''; error(e); });
+}
+
+function pintarAlumnos(){
+  $('listaAlumnos').innerHTML = alumnos.map((a, i) => `
+    <div class="alumno" data-i="${i}">
+      <div class="nom"><i>${esc(a.n)}</i> ${esc(a.nombre)}</div>
+      <div class="botones"><div class="seg t">${['R','P','A'].map(v => `<button data-c="tarea" data-v="${v}" class="${a.tarea===v?'on':''}">${v}</button>`).join('')}</div>
+      <div class="seg c">${['B','NM','Ex'].map(v => `<button data-c="actitud" data-v="${v}" class="${a.actitud===v?'on':''}">${v}</button>`).join('')}</div></div>
+    </div>`).join('');
+  pintarResumen();
+}
+$('listaAlumnos').onclick = e => {
+  const b = e.target.closest('button[data-c]'); if (!b) return;
+  const fila = b.closest('.alumno'); const a = alumnos[fila.dataset.i];
+  const campo = b.dataset.c;
+  a[campo] = a[campo] === b.dataset.v ? '' : b.dataset.v;     // tocar de nuevo = borrar
+  b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.v === a[campo]));
+  cambios = true; pintarResumen();
+};
+function marcarTodos(campo, v){
+  alumnos.forEach(a => { if (!a[campo]) a[campo] = v; });
+  cambios = true; pintarAlumnos();
+}
+$('todosR').onclick = () => marcarTodos('tarea', 'R');
+$('todosB').onclick = () => marcarTodos('actitud', 'B');
+
+function pintarResumen(){
+  const c = (campo, v) => alumnos.filter(a => a[campo] === v).length;
+  const sinT = alumnos.filter(a => !a.tarea).length, sinA = alumnos.filter(a => !a.actitud).length;
+  $('resumen').innerHTML =
+    `<span>Tarea: <b>${c('tarea','R')}</b> R · <b>${c('tarea','P')}</b> P · <b>${c('tarea','A')}</b> A${sinT ? ' · ' + sinT + ' sin marcar' : ''}</span>` +
+    `<span>Actitud: <b>${c('actitud','B')}</b> B · <b>${c('actitud','NM')}</b> NM · <b>${c('actitud','Ex')}</b> Ex${sinA ? ' · ' + sinA + ' sin marcar' : ''}</span>`;
+}
+
+function salirClase(){
+  if (grabador) return false;
+  if ((cambios || audio.blob) && !confirm('Hay cambios sin guardar. ¿Salir sin guardar?')) return false;
+  clase = null; mostrar('dia'); cargarDia(); return true;
+}
+$('btnVolver').onclick = () => history.back();
+window.addEventListener('popstate', () => {
+  if (!clase) return;
+  if (salirClase() === false) history.pushState({ vista:'clase' }, '');
+});
+
+// ---------- Grabación (C. Bitácora) ----------
+function tipoAudio(){
+  const t = ['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus','audio/webm'];
+  return (window.MediaRecorder && t.find(x => MediaRecorder.isTypeSupported(x))) || '';
+}
+$('btnGrabar').onclick = async () => {
+  if (grabador) return parar();
+  try {
+    flujo = await navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:true, noiseSuppression:true } });
+  } catch (e) {
+    const motivos = {
+      NotAllowedError: 'El permiso del micrófono está denegado. Actívalo en Chrome → Configuración → Configuración de sitios → Micrófono.',
+      NotReadableError: 'Otra aplicación está usando el micrófono. Ciérrala y vuelve a pulsar.',
+      NotFoundError: 'El móvil no encuentra ningún micrófono disponible.'
+    };
+    $('ayudaGrabar').textContent = (motivos[e.name] || 'No se ha podido usar el micrófono (' + e.name + ').') + ' También puedes subir un audio grabado con el móvil:';
+    $('lblArchivo').classList.remove('oculto');
+    return;
+  }
+  const mime = tipoAudio();
+  grabador = new MediaRecorder(flujo, mime ? { mimeType:mime, audioBitsPerSecond:32000 } : undefined);
+  trozos = [];
+  grabador.ondataavailable = ev => { if (ev.data.size) trozos.push(ev.data); };
+  grabador.onstop = () => {
+    const blob = new Blob(trozos, { type: grabador.mimeType || mime || 'audio/webm' });
+    ponerAudio(blob, blob.type);
+    flujo.getTracks().forEach(t => t.stop());
+    grabador = null; $('btnGuardar').disabled = false;
+  };
+  grabador.start(1000);
+  inicio = Date.now();
+  $('btnGrabar').classList.add('grabando');
+  $('btnGuardar').disabled = true;
+  $('ayudaGrabar').textContent = 'Grabando… pulsa de nuevo para terminar.';
+  $('crono').textContent = '00:00';
+  tic = setInterval(() => { const s = Math.floor((Date.now()-inicio)/1000); $('crono').textContent = dos(Math.floor(s/60))+':'+dos(s%60); }, 500);
+  medirNivel();
+};
+function parar(){
+  clearInterval(tic); cancelAnimationFrame(rafId);
+  try { ctxAudio && ctxAudio.close(); } catch(e){}
+  $('nivel').classList.add('oculto');
+  $('btnGrabar').classList.remove('grabando');
+  if (grabador && grabador.state !== 'inactive') grabador.stop();
+}
+function medirNivel(){
+  try {
+    ctxAudio = new (window.AudioContext || window.webkitAudioContext)();
+    const an = ctxAudio.createAnalyser(); an.fftSize = 256;
+    ctxAudio.createMediaStreamSource(flujo).connect(an);
+    const datos = new Uint8Array(an.frequencyBinCount);
+    $('nivel').classList.remove('oculto');
+    const pinta = () => {
+      an.getByteFrequencyData(datos);
+      const m = datos.reduce((a,b)=>a+b,0)/datos.length;
+      $('nivel').firstElementChild.style.width = Math.min(100, m*1.6)+'%';
+      rafId = requestAnimationFrame(pinta);
+    };
+    pinta();
+  } catch(e){}
+}
+function ponerAudio(blob, tipo){
+  audio.blob = blob; audio.mime = tipo || blob.type || 'audio/webm';
+  $('previa').src = URL.createObjectURL(blob);
+  $('previa').classList.remove('oculto');
+  $('accionesAudio').classList.remove('oculto');
+  $('btnGrabar').classList.add('oculto');
+  $('lblArchivo').classList.add('oculto');
+  $('ayudaGrabar').textContent = 'Audio listo. Escúchalo si quieres antes de guardar.';
+}
+function quitarAudio(){
+  audio.blob = null; audio.mime = '';
+  $('previa').classList.add('oculto'); $('previa').removeAttribute('src');
+  $('accionesAudio').classList.add('oculto');
+  $('btnGrabar').classList.remove('oculto');
+  $('crono').textContent = '00:00';
+  $('ayudaGrabar').textContent = 'Dicta lo visto en clase, lo que se ha hecho y la tarea para casa.';
+}
+$('btnBorrar').onclick = quitarAudio;
+$('btnRepetir').onclick = () => { quitarAudio(); $('btnGrabar').click(); };
+$('archivo').onchange = e => { const f = e.target.files[0]; if (f) ponerAudio(f, f.type); };
+
+function aBase64(blob){
+  return new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = ko; r.readAsDataURL(blob); });
+}
+
+// ---------- Guardar ----------
+$('btnGuardar').onclick = async () => {
+  if (!clase || !alumnos.length) return;
+  const sinMarcar = alumnos.filter(a => !a.tarea || !a.actitud).length;
+  if (sinMarcar && !confirm(sinMarcar + ' alumno(s) tienen alguna casilla sin marcar. ¿Guardar igualmente?')) return;
+  dialogo('<div class="rueda"></div><h3>Guardando…</h3><p>' + (audio.blob ? 'Anotando la clase y subiendo el audio a tu Drive.' : 'Anotando la clase.') + '</p>', false);
+  try {
+    const datos = {
+      grupoId: clase.grupoId, fecha, sesion: clase.sesion, inicio: clase.inicio,
+      marcas: alumnos.map(a => ({ nombre: a.nombre, tarea: a.tarea, actitud: a.actitud })),
+      notas: $('notas').value
+    };
+    if (audio.blob){ datos.audioBase64 = await aBase64(audio.blob); datos.audioMime = audio.mime; }
+    const r = await api('guardar', datos);
+    cambios = false; audio.blob = null;
+    const enlace = `<a class="sec" href="${r.hojaUrl}" target="_blank">Abrir la hoja del grupo ↗</a>`;
+    if (!r.transcribir){
+      dialogo('<h3>Clase guardada</h3><p>Tareas y actitud anotadas en ' + esc(r.trimestre) + '.' +
+        (r.tieneAudio ? ' El audio está en Drive; se transcribirá cuando configures la clave de Gemini.' : '') + '</p>' +
+        '<button onclick="cerrar();history.back()">Volver al día</button>' + enlace);
+      return;
+    }
+    dialogo('<div class="rueda"></div><h3>Clase guardada</h3><p>Transcribiendo la C. Bitácora con Gemini…</p>', false);
+    try {
+      const t = await api('transcribir', { grupoId: clase.grupoId, id: r.id });
+      const bloque = (tit, txt) => txt ? `<div class="bloque"><b>${tit}</b>${esc(txt)}</div>` : '';
+      dialogo('<h3>Bitácora anotada</h3>' +
+        bloque('Lo visto en clase', t.visto) + bloque('Lo trabajado', t.hecho) + bloque('Tarea para casa', t.tarea) +
+        (!t.visto && !t.hecho && !t.tarea ? bloque('Transcripción', t.transcripcion) : '') +
+        '<button onclick="cerrar();history.back()">Volver al día</button>' + enlace);
+    } catch (e) {
+      dialogo('<h3>Clase guardada</h3><p>Las marcas y el audio están guardados, pero la transcripción ha fallado:</p><p style="font-size:13px;color:var(--gris)">' + esc(e.message) + '</p>' +
+        '<button onclick="cerrar();history.back()">Volver al día</button>' + enlace);
+    }
+  } catch (e) { error(e); }
+};
+
+// ---------- Arranque ----------
+function arrancar(){
+  if (!leerClave()) return pedirClave();
+  pintarFecha();
+  api('inicio').then(r => { grupos = r.grupos; transcripcionActiva = r.transcripcionActiva; }).catch(()=>{});
+  cargarDia();
+}
+arrancar();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>

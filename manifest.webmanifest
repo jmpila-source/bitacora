@@ -1,0 +1,17 @@
+{
+  "name": "Bitácora",
+  "short_name": "Bitácora",
+  "description": "Diario de clase: tareas, actitud y bitácora dictada",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a2c38",
+  "theme_color": "#0f3b47",
+  "icons": [
+    { "src": "icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
