@@ -18,7 +18,7 @@
   :root{
     --mar:#0f3b47; --mar2:#175566; --laton:#c99a3b; --laton2:#f1dca8; --crema:#f6f0e4;
     --papel:#fffdf8; --tinta:#1f2633; --gris:#6b7280; --linea:#e5dac4;
-    --r:#2f7d5b; --r-f:#d6efe1; --p:#b07d12; --p-f:#fbecc8; --a:#c0392b; --ex:#c0392b; --rojo:#b3412f;
+    --r:#2f7d5b; --r-f:#d6efe1; --p:#b07d12; --p-f:#fbecc8; --a:#c0392b; --ex:#c0392b; --rojo:#b3412f; --falta:#5e4b94;
     --radio:18px;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -74,7 +74,15 @@
   .alumno{padding:9px 2px 10px;border-top:1px solid var(--linea)}
   .alumno .nom{font-size:15px;line-height:1.25;margin-bottom:7px}
   .alumno .nom i{font-style:normal;color:var(--gris);font-size:12.5px;display:inline-block;min-width:22px}
-  .alumno .botones{display:flex;justify-content:space-between;gap:10px}
+  .alumno .botones{display:flex;justify-content:space-between;gap:8px;align-items:stretch}
+  .falta-btn{flex:none;width:52px;border:1.5px solid var(--linea);border-radius:11px;background:#fff;color:var(--gris);font-weight:700;font-size:13px;line-height:1.05;padding:0}
+  .falta-btn small{display:block;font-size:9.5px;font-weight:600;letter-spacing:.03em}
+  .falta-btn.on{background:var(--falta);border-color:var(--falta);color:#fff}
+  .alumno.ausente .seg{opacity:.3;pointer-events:none}
+  .alumno.ausente .nom{color:var(--gris)}
+  .badge-faltas{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;color:var(--falta);background:#ece8f6;border-radius:10px;padding:1px 7px;vertical-align:1px}
+  .chip.dias{background:#e9eef0;color:var(--mar)}
+  .badge-faltas[hidden]{display:none}
   .seg{display:flex;flex:1;border:1.5px solid var(--linea);border-radius:11px;overflow:hidden;background:#fff}
   .seg button{flex:1;border:none;background:none;height:42px;font-weight:700;font-size:15px;color:var(--gris);border-left:1px solid var(--linea)}
   .seg button:first-child{border-left:none}
@@ -174,20 +182,20 @@
     <div class="cabclase">
       <button class="volver" id="btnVolver" aria-label="Volver">‹</button>
       <div class="titulos"><h2 id="claseTitulo"></h2><small id="claseSub"></small>
-        <div class="chips"><span class="chip trim oculto" id="chipTrim"></span><span class="chip ses oculto" id="chipSes"></span></div>
+        <div class="chips"><span class="chip trim oculto" id="chipTrim"></span><span class="chip ses oculto" id="chipSes"></span><span class="chip dias oculto" id="chipDias"></span></div>
       </div>
     </div>
     <div class="programado oculto" id="programado"><h3 id="progTitulo">Lo programado</h3><p id="progTexto"></p></div>
     <div class="aviso oculto" id="avisoClase"></div>
 
     <section class="tarjeta">
-      <h2>Tarea y actitud</h2>
+      <h2>Esfuerzo, faltas y actitud</h2>
       <div class="rapidos">
         <button id="todosR">Todos R · realizada</button>
         <button id="todosB">Todos B · buena</button>
       </div>
       <div class="resumen" id="resumen"></div>
-      <p class="leyenda"><b>Tarea:</b> R realizada · P en proceso · A ausencia<br><b>Actitud:</b> B buena · NM necesita mejorar · Ex expulsión</p>
+      <p class="leyenda"><b>Esfuerzo:</b> R realizada · P en proceso · A no realizada<br><b>Falta:</b> F no ha venido a clase (ese día no cuenta)<br><b>Actitud:</b> B buena · NM necesita mejorar · Ex expulsión<br>Sin marca = normal (vale 0)</p>
       <div id="listaAlumnos"></div>
     </section>
 
@@ -371,7 +379,7 @@ function abrirClase(c){
   $('claseSub').textContent = DIAS[d.getDay()] + ' ' + d.getDate() + '/' + (d.getMonth()+1) + ' · ' + c.inicio + (c.fin ? '–' + c.fin : '');
   $('avisoClase').classList.add('oculto');
   $('avisoGemini').classList.toggle('oculto', transcripcionActiva);
-  $('chipTrim').classList.add('oculto'); $('chipSes').classList.add('oculto'); $('programado').classList.add('oculto');
+  $('chipTrim').classList.add('oculto'); $('chipSes').classList.add('oculto'); $('chipDias').classList.add('oculto'); $('programado').classList.add('oculto');
   $('listaAlumnos').innerHTML = '<div class="vacio"><div class="rueda"></div>Cargando alumnos…</div>';
   $('resumen').innerHTML = '';
   mostrar('clase');
@@ -381,6 +389,10 @@ function abrirClase(c){
     $('chipTrim').textContent = { '1T':'1er trimestre', '2T':'2º trimestre', '3T':'3er trimestre' }[r.trimestre] || r.trimestre;
     $('chipTrim').classList.remove('oculto');
     if (r.sesion){ $('chipSes').textContent = 'Sesión ' + r.sesion; $('chipSes').classList.remove('oculto'); }
+    alumnos.forEach(a => { a.faltasPrevias = (a.faltas || 0) - (a.falta ? 1 : 0); });
+    const dias = (r.diasClase || 0) + (r.claseGuardada ? 0 : 1);
+    $('chipDias').textContent = dias + (dias === 1 ? ' día de clase' : ' días de clase') + ' en el trimestre';
+    $('chipDias').classList.remove('oculto');
     $('progTitulo').textContent = 'Lo programado' + (r.sesion ? ' · sesión ' + r.sesion : '');
     $('progTexto').textContent = r.programado || 'No hay nada programado para esta sesión en la hoja de la asignatura.';
     $('progTexto').classList.toggle('vacio-prog', !r.programado);
@@ -408,14 +420,26 @@ function abrirClase(c){
 
 function pintarAlumnos(){
   $('listaAlumnos').innerHTML = alumnos.map((a, i) => `
-    <div class="alumno" data-i="${i}">
-      <div class="nom"><i>${esc(a.n)}</i> ${esc(a.nombre)}</div>
+    <div class="alumno${a.falta ? ' ausente' : ''}" data-i="${i}">
+      <div class="nom"><i>${esc(a.n)}</i> ${esc(a.nombre)}<span class="badge-faltas" ${faltasDe(a) ? '' : 'hidden'}>${textoFaltas(a)}</span></div>
       <div class="botones"><div class="seg t">${['R','P','A'].map(v => `<button data-c="tarea" data-v="${v}" class="${a.tarea===v?'on':''}">${v}</button>`).join('')}</div>
+      <button class="falta-btn${a.falta ? ' on' : ''}" data-falta="1" title="Falta a clase">F<small>FALTA</small></button>
       <div class="seg c">${['B','NM','Ex'].map(v => `<button data-c="actitud" data-v="${v}" class="${a.actitud===v?'on':''}">${v}</button>`).join('')}</div></div>
     </div>`).join('');
   pintarResumen();
 }
+const faltasDe = a => (a.faltasPrevias || 0) + (a.falta ? 1 : 0);
+const textoFaltas = a => { const k = faltasDe(a); return k + (k === 1 ? ' falta' : ' faltas'); };
 $('listaAlumnos').onclick = e => {
+  const bf = e.target.closest('button[data-falta]');
+  if (bf){
+    const fila = bf.closest('.alumno'); const a = alumnos[fila.dataset.i];
+    a.falta = !a.falta;
+    if (a.falta){ a.tarea = ''; a.actitud = ''; fila.querySelectorAll('.seg button').forEach(x => x.classList.remove('on')); }
+    bf.classList.toggle('on', a.falta); fila.classList.toggle('ausente', a.falta);
+    const badge = fila.querySelector('.badge-faltas'); badge.textContent = textoFaltas(a); badge.hidden = !faltasDe(a);
+    cambios = true; pintarResumen(); return;
+  }
   const b = e.target.closest('button[data-c]'); if (!b) return;
   const fila = b.closest('.alumno'); const a = alumnos[fila.dataset.i];
   const campo = b.dataset.c;
@@ -424,18 +448,21 @@ $('listaAlumnos').onclick = e => {
   cambios = true; pintarResumen();
 };
 function marcarTodos(campo, v){
-  alumnos.forEach(a => { if (!a[campo]) a[campo] = v; });
+  alumnos.forEach(a => { if (!a[campo] && !a.falta) a[campo] = v; });
   cambios = true; pintarAlumnos();
 }
 $('todosR').onclick = () => marcarTodos('tarea', 'R');
 $('todosB').onclick = () => marcarTodos('actitud', 'B');
 
 function pintarResumen(){
-  const c = (campo, v) => alumnos.filter(a => a[campo] === v).length;
-  const sinT = alumnos.filter(a => !a.tarea).length, sinA = alumnos.filter(a => !a.actitud).length;
+  const presentes = alumnos.filter(a => !a.falta);
+  const c = (campo, v) => presentes.filter(a => a[campo] === v).length;
+  const sinT = presentes.filter(a => !a.tarea).length, sinA = presentes.filter(a => !a.actitud).length;
+  const faltan = alumnos.length - presentes.length;
   $('resumen').innerHTML =
-    `<span>Tarea: <b>${c('tarea','R')}</b> R · <b>${c('tarea','P')}</b> P · <b>${c('tarea','A')}</b> A${sinT ? ' · ' + sinT + ' sin marcar' : ''}</span>` +
-    `<span>Actitud: <b>${c('actitud','B')}</b> B · <b>${c('actitud','NM')}</b> NM · <b>${c('actitud','Ex')}</b> Ex${sinA ? ' · ' + sinA + ' sin marcar' : ''}</span>`;
+    `<span>Asistencia: <b>${presentes.length}</b> presentes${faltan ? ' · <b>' + faltan + '</b> F' : ''}</span>` +
+    `<span>Esfuerzo: <b>${c('tarea','R')}</b> R · <b>${c('tarea','P')}</b> P · <b>${c('tarea','A')}</b> A${sinT ? ' · ' + sinT + ' normal' : ''}</span>` +
+    `<span>Actitud: <b>${c('actitud','B')}</b> B · <b>${c('actitud','NM')}</b> NM · <b>${c('actitud','Ex')}</b> Ex${sinA ? ' · ' + sinA + ' normal' : ''}</span>`;
 }
 
 function salirClase(){
@@ -538,13 +565,11 @@ function aBase64(blob){
 // ---------- Guardar ----------
 $('btnGuardar').onclick = async () => {
   if (!clase || !alumnos.length) return;
-  const sinMarcar = alumnos.filter(a => !a.tarea || !a.actitud).length;
-  if (sinMarcar && !confirm(sinMarcar + ' alumno(s) tienen alguna casilla sin marcar. ¿Guardar igualmente?')) return;
   dialogo('<div class="rueda"></div><h3>Guardando…</h3><p>' + (audio.blob ? 'Anotando la clase y subiendo el audio a tu Drive.' : 'Anotando la clase.') + '</p>', false);
   try {
     const datos = {
       grupoId: clase.grupoId, fecha, sesion: clase.sesion, inicio: clase.inicio,
-      marcas: alumnos.map(a => ({ nombre: a.nombre, tarea: a.tarea, actitud: a.actitud })),
+      marcas: alumnos.map(a => ({ nombre: a.nombre, tarea: a.falta ? '' : a.tarea, actitud: a.falta ? '' : a.actitud, falta: !!a.falta })),
       notas: $('notas').value
     };
     if (audio.blob){ datos.audioBase64 = await aBase64(audio.blob); datos.audioMime = audio.mime; }
