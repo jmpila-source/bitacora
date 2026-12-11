@@ -1,5 +1,5 @@
 // Service worker mínimo: guarda la portada y el icono para que la app abra al instante.
-const CACHE = 'bitacora-v3';
+const CACHE = 'bitacora-v4';
 const ARCHIVOS = ['./', 'index.html', 'manifest.webmanifest', 'icono-180.png', 'icono-192.png', 'icono-512.png'];
 
 self.addEventListener('install', e => {
